@@ -64,13 +64,13 @@
           <th>HDL:</th>
           <td id='hdl'></td>
         </tr>
-        <!--tr>
+        <tr>
           <th>Temperature:</th>
           <td id='temperature'></td>
-        </tr-->
+        </tr>
       </table>
-      <!--h2>AllergyIntolerance Resource</h2>
-      <div id='allergyIntolerance'>Loading...</div-->
+      <h2>AllergyIntolerance Resource</h2>
+      <div id='allergyIntolerance'>Loading...</div>
     </div>
     <!-- Required JS files to enable this page to embed within an MPage -->
     <!--
@@ -120,23 +120,27 @@ function extractData() {
         var obv = smart.api.fetchAll({
                     "type": 'Observation',
                     "query": {
-		      "patient": smart.patient.id,
-		      "_count": 100,
-                      "code": {
-                        "$or": ['http://loinc.org|8302-2', 'http://loinc.org|85354-9',
-                              'http://loinc.org|2085-9',
-                              'http://loinc.org|2089-1', 'http://loinc.org|8310-5']
-                      }
-					  //"date": 'gt2020-01-01',
-					  //"category": 'vital-signs'
+                        "patient": smart.patient.id,
+                        "_count": 1000,
+                        "code": {
+                            "$or": [
+                                'http://loinc.org|8302-2', 
+                                'http://loinc.org|85354-9',
+                                'http://loinc.org|2085-9',
+                                'http://loinc.org|2089-1', 
+                                'http://loinc.org|8310-5'
+                            ]
+                        }
+                        //"date": 'gt2020-01-01',
+                        //"category": 'vital-signs'
                     }
                   });
 		
         var alg = smart.patient.api.fetchAll({
                     "type": 'AllergyIntolerance',
                     "query": {
-                      "clinical-status": 'active',
-		      "_count": 100
+                        "clinical-status": 'active',
+		                    "_count": 1000
                     }
                   });
 /*
@@ -150,75 +154,75 @@ function extractData() {
         $.when(pt, obv, alg/*, enc*/).fail(onError);
 
         $.when(pt, obv, alg/*, enc*/).done(function(patient, obv, allergies/*, encounters*/) {
-		  console.log(smart.patient);
-		  console.log(patient);
-		  console.log(obv);
-		  console.log(allergies);
-		  //console.log(encounters);
-          var byCodes = smart.byCodes(obv, 'code');
-          var gender = patient.gender;
-          var dob = new Date(patient.birthDate);
-          var day = dob.getDate();
-          var monthIndex = dob.getMonth() + 1;
-          var year = dob.getFullYear();
+            console.log(smart.patient);
+            console.log(patient);
+            console.log(obv);
+            console.log(allergies);
+            //console.log(encounters);
+            var byCodes = smart.byCodes(obv, 'code');
+            var gender = patient.gender;
+            var dob = new Date(patient.birthDate);
+            var day = dob.getDate();
+            var monthIndex = dob.getMonth() + 1;
+            var year = dob.getFullYear();
 
-          var dobStr = patient.birthDate;//monthIndex + '/' + day + '/' + year;
-          var fname = '';
-          var lname = '';
+            var dobStr = patient.birthDate;//monthIndex + '/' + day + '/' + year;
+            var fname = '';
+            var lname = '';
 
-          if (typeof patient.name[0] !== 'undefined') {
-            fname = patient.name[0].given.join(' ');
-            lname = patient.name[0].family;
-          }
+            if (typeof patient.name[0] !== 'undefined') {
+              fname = patient.name[0].given.join(' ');
+              lname = patient.name[0].family;
+            }
 
-          var height = byCodes('8302-2');
-		  //old discouraged BP 55284-4
-          var systolicbp = getBloodPressureValue(byCodes('85354-9'),'8480-6');
-          var diastolicbp = getBloodPressureValue(byCodes('85354-9'),'8462-4');
-		  var temps = byCodes('8310-5');
-          var hdl = byCodes('2085-9');
-          var ldl = byCodes('2089-1');
-		  var allergyTable = "<table>";
-		  var allergyLen = allergies.length;
-		  for (var i=0;i<allergyLen;i++){
-			  var reactionStr = [];
-			  if(allergies[i].reaction !== undefined) {
-				  for(var j=0,jLen=allergies[i].reaction.length;j<jLen;j++) {
-					  reactionStr.push(allergies[i].reaction[j].manifestation[0].text);
-				  }
-			  }
-			  if (allergies[i].code !== undefined && allergies[i].code.text !== undefined) {
-			  		allergyTable += "<tr><td>"+allergies[i].code.text+"</td><td>"+reactionStr.join(", ")+"</td></tr>";
-			  }
-		  }
-		  if (allergyLen === 0) {
-			  allergyTable += "<tr><td>No Allergies Documented</td></tr>";
-		  }
-		  allergyTable += "</table>";
+            var height = byCodes('8302-2');
+            //old discouraged BP 55284-4
+            var systolicbp = getBloodPressureValue(byCodes('85354-9'),'8480-6');
+            var diastolicbp = getBloodPressureValue(byCodes('85354-9'),'8462-4');
+            var temps = byCodes('8310-5');
+            var hdl = byCodes('2085-9');
+            var ldl = byCodes('2089-1');
+            var allergyTable = "<table>";
+            var allergyLen = allergies.length;
+            for (var i=0;i<allergyLen;i++){
+                var reactionStr = [];
+                if(allergies[i].reaction !== undefined) {
+                    for(var j=0,jLen=allergies[i].reaction.length;j<jLen;j++) {
+                        reactionStr.push(allergies[i].reaction[j].manifestation[0].text);
+                    }
+                }
+                if (allergies[i].code !== undefined && allergies[i].code.text !== undefined) {
+                    allergyTable += "<tr><td>"+allergies[i].code.text+"</td><td>"+reactionStr.join(", ")+"</td></tr>";
+                }
+            }
+            if (allergyLen === 0) {
+                allergyTable += "<tr><td>No Allergies Documented</td></tr>";
+            }
+            allergyTable += "</table>";
 
-          var p = defaultPatient();
-          p.birthdate = dobStr;
-          p.gender = gender;
-          p.fname = fname;
-          p.lname = lname;
-          p.age = parseInt(calculateAge(dob));
-          p.height = getQuantityValueAndUnit(height[0]);
+            var p = defaultPatient();
+            p.birthdate = dobStr;
+            p.gender = gender;
+            p.fname = fname;
+            p.lname = lname;
+            p.age = parseInt(calculateAge(dob));
+            p.height = getQuantityValueAndUnit(height[0]);
 
-          if (typeof systolicbp != 'undefined')  {
-            p.systolicbp = systolicbp;
-          }
+            if (typeof systolicbp != 'undefined')  {
+                p.systolicbp = systolicbp;
+            }
 
-          if (typeof diastolicbp != 'undefined') {
-            p.diastolicbp = diastolicbp;
-          }
+            if (typeof diastolicbp != 'undefined') {
+                p.diastolicbp = diastolicbp;
+            }
 
-          p.hdl = getQuantityValueAndUnit(hdl[0]);
-          p.ldl = getQuantityValueAndUnit(ldl[0]);
-		  p.temp = getQuantityValueAndUnit(temps[0]);
-		  
-		  p.allergies = allergyTable;
+            p.hdl = getQuantityValueAndUnit(hdl[0]);
+            p.ldl = getQuantityValueAndUnit(ldl[0]);
+            p.temp = getQuantityValueAndUnit(temps[0]);
+            
+            p.allergies = allergyTable;
 
-          ret.resolve(p);
+            ret.resolve(p);
         });
       } else {
         onError();
@@ -242,8 +246,8 @@ function defaultPatient(){
       diastolicbp: {value: ''},
       ldl: {value: ''},
       hdl: {value: ''},
-	  temp: {value: ''},
-	  allergies: {value: ''}
+      temp: {value: ''},
+      allergies: {value: ''}
     };
 }
 
@@ -309,8 +313,8 @@ function drawVisualization(p) {
     $('#diastolicbp').html(p.diastolicbp);
     $('#ldl').html(p.ldl);
     $('#hdl').html(p.hdl);
-	$('#temperature').html(p.temp);
-	$('#allergyIntolerance').html(p.allergies);
+    $('#temperature').html(p.temp);
+    $('#allergyIntolerance').html(p.allergies);
 	
 };
 
